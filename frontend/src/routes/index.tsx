@@ -10,10 +10,36 @@ function GoodMorningPage() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitted(true);
+    setError(null);
+
+    try {
+      const response = await fetch("http://localhost:4000/api/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, phone, email }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error || "Failed to submit details");
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      console.error(err);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while submitting your details."
+      );
+      setSubmitted(false);
+    }
   }
 
   const isFormValid = name.trim() && phone.trim() && email.trim();
@@ -93,6 +119,12 @@ function GoodMorningPage() {
             Submit
           </button>
         </form>
+
+        {error && (
+          <div className="mt-4 rounded-lg border border-red-200/80 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900/70 dark:bg-red-950/60 dark:text-red-200">
+            <p>{error}</p>
+          </div>
+        )}
 
         {submitted && (
           <div className="mt-4 rounded-lg border border-emerald-200/80 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-200">
